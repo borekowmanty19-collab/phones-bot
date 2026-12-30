@@ -1,0 +1,269 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Мои телефоны</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#060a1f;--tx:#f6efdf;--mut:#a9a7b8;--blue:#2438c8;--glow:#e3bd74;--good:#3ee6a0;--bad:#ff6b78;--glass:#ffffff0f;--edge:#d9b36a47}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0;color:var(--tx);font:15px/1.4 -apple-system,system-ui,sans-serif;padding:0 12px calc(98px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(420px 320px at 90% -5%,#2438c8aa,transparent 70%),radial-gradient(380px 380px at -15% 55%,#0d6b7a66,transparent 70%),var(--bg)}
+header{padding:16px 4px 10px}header b{font-size:34px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-1px}header b::after{content:".";color:var(--glow)}
+h2{font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;margin:26px 4px 10px}
+.card,.stat,nav,input,select,button.soft,.hero{background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 0 #ffffff1a}
+.card{border-radius:24px;padding:14px;margin:10px 0}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;border-radius:32px;padding:6px;background:#0b1030d9;z-index:5}
+nav button{flex:1;background:none;color:var(--mut);border:0;border-radius:26px;font-size:10px;padding:6px 0;box-shadow:none}nav button b{display:block;font-size:19px}
+nav button.on{background:var(--blue);color:#fff;box-shadow:0 0 22px #2438c8cc}
+input,select{width:100%;padding:13px 16px;border-radius:18px;color:var(--tx);font-size:16px;outline:none;color-scheme:dark}select option{background:#0b102c}
+input:focus,select:focus{border-color:var(--glow)}input::placeholder{color:var(--mut)}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:99px;padding:11px 16px;background:var(--blue);color:#fff;box-shadow:0 0 20px #2438c866}
+button:active{transform:scale(.96)}button:disabled{opacity:.5}
+button.soft{color:#fff;box-shadow:none;border:1px solid var(--edge)}button.on.soft{background:#fff;color:#0a0a12}
+.row{display:flex;gap:8px;margin:8px 0;align-items:center}.row>*{min-width:0}.wrap{flex-wrap:wrap}
+.mut{color:var(--mut);font-size:12px}.good{color:var(--good)}.bad{color:var(--bad);font-size:12px}.t{font-weight:600;overflow-wrap:anywhere}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}#list>.mut,#list>#more{grid-column:1/-1}
+.ad{min-width:0;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:var(--glass);border:1px solid var(--edge)}
+.ph{position:relative;aspect-ratio:4/5;background:linear-gradient(160deg,#16247a,#080d28)}
+.ph img,.noimg{width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:30px}
+.tag{position:absolute;top:8px;left:8px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;background:#000a;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.tag.good{background:var(--blue);color:#fff}
+.over{position:absolute;left:8px;right:8px;bottom:8px;padding:8px 10px;border-radius:16px;background:#0008;border:1px solid var(--edge);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.over b{font-size:17px;font-weight:900}.over .mut{color:#d5d7e6}
+.info{padding:9px 10px 10px;display:flex;flex-direction:column;gap:4px;flex:1}.info .t{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:auto;padding-top:5px}.acts button{padding:6px 0;background:var(--glass);box-shadow:none;border:1px solid var(--edge);font-size:13px}.acts button:first-child{background:var(--blue)}
+.hero{position:relative;overflow:hidden;border-radius:30px;padding:22px 20px;margin:12px 0;background:linear-gradient(135deg,#2438c8 0%,#111a6b 55%,#ffffff0f 100%)}
+.hero span{font-size:12px;text-transform:uppercase;letter-spacing:1px;opacity:.85;font-weight:700}.hero b{display:block;font-size:48px;line-height:1.1;font-weight:900;letter-spacing:-2px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{border-radius:22px;padding:13px 14px}.stat b{display:block;font-size:22px;font-weight:900;overflow-wrap:anywhere}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mut);font-size:10px}
+.bar{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--glow));margin:5px 0 10px;box-shadow:0 0 12px #2438c888}
+#err{color:var(--bad);margin:6px 0}
+
+header{display:flex;justify-content:space-between;align-items:flex-end}
+nav button.plus{flex:none;width:58px;height:58px;margin:-22px 4px 0;border-radius:50%;background:var(--blue);color:#fff;font-size:30px;font-weight:400;box-shadow:0 6px 28px #2438c8}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.chips button{flex:none;padding:8px 14px;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.grid>.mut,.grid>#more{grid-column:1/-1}
+.ad{cursor:pointer}.fav{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;background:#0009;box-shadow:none;font-size:17px}
+#veil{position:fixed;inset:0;background:#000a;z-index:9;display:none;align-items:flex-end}#veil.on{display:flex}
+#sheet{width:100%;max-height:92vh;overflow:auto;background:#0b102c;border-radius:30px 30px 0 0;border-top:1px solid var(--edge);padding:8px 14px calc(22px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40%);opacity:0}}
+.grab{width:42px;height:5px;border-radius:3px;background:#fff3;margin:4px auto 12px}
+.big{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px;background:#1b1b33}
+.price{font-size:34px;font-weight:900;letter-spacing:-1px;margin:8px 0 0}
+.line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff12}
+.full{width:100%;margin-top:8px}textarea{width:100%;background:var(--glass);color:var(--tx);border:1px solid var(--edge);border-radius:18px;padding:12px;font:inherit}
+.skel{height:230px;border-radius:24px;background:linear-gradient(100deg,#ffffff0a 30%,#ffffff1c 50%,#ffffff0a 70%) 0/300% 100%;animation:sh 1.2s infinite linear}
+@keyframes sh{to{background-position:-150% 0}}
+details summary{color:var(--mut);padding:12px 4px;cursor:pointer}
+/* арабский стиль: лазурит, золото, арки, орнамент */
+body::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2772%27%20height%3D%2772%27%20fill%3D%27none%27%20stroke%3D%27%23d9b36a%27%20stroke-opacity%3D%27.11%27%3E%3Cpath%20d%3D%27M21%2021h30v30H21zM36%2014.8%2057.2%2036%2036%2057.2%2014.8%2036zM0%2036h14.8M57.2%2036H72M36%200v14.8M36%2057.2V72%27/%3E%3C/svg%3E"),radial-gradient(420px 320px at 50% -8%,#2438c8cc,transparent 72%),radial-gradient(380px 380px at -15% 60%,#0d6b7a55,transparent 70%),var(--bg)}
+header b,h2,.hero b,.price,.stat b,.over b,#sheet h2{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-style:normal;letter-spacing:0}
+header b{font-size:36px;font-weight:700;text-transform:none;color:#e9c983}header b::before{content:"۞ ";font-size:24px}header b::after{content:""}
+h2{font-size:21px;font-weight:700;text-transform:none;color:#e9c983;display:flex;align-items:center;gap:10px}h2::after{content:"✦";font-size:11px;flex:1;height:14px;line-height:14px;background:linear-gradient(90deg,transparent 18px,#d9b36a66,transparent) 0 50%/100% 1px no-repeat}
+.hero{border-radius:50% 50% 24px 24px/70px 70px 24px 24px;text-align:center;padding:34px 20px 22px;border:1px solid #d9b36a;box-shadow:inset 0 0 0 4px #060a1f66,inset 0 0 0 5px #d9b36a80;background:linear-gradient(180deg,#2438c8,#111a6b 70%,#0b1145)}
+.hero b{font-size:54px;font-weight:700;color:#f3d796}
+.ad{border-radius:50% 50% 20px 20px/56px 56px 20px 20px;border-color:#d9b36a80}
+.tag{left:50%;transform:translateX(-50%);top:16px;white-space:nowrap;border:1px solid #d9b36a80}.tag.good{background:#e3bd74;color:#0b1030}
+.fav{top:auto;bottom:74px;border:1px solid #d9b36a80;color:#f3d796}
+.big{border-radius:50% 50% 20px 20px/70px 70px 20px 20px;border:1px solid #d9b36a}
+.stat,.card,input,select,textarea{border-radius:14px}.stat b,.price{color:#f3d796;font-weight:700}.stat b{font-size:25px}.over b{font-size:20px;color:#f3d796}
+button{border:1px solid #d9b36a99;box-shadow:0 0 18px #2438c866;border-radius:14px}
+button.soft{border-color:#d9b36a55;color:var(--tx)}button.on.soft{background:#e3bd74;color:#0b1030}
+nav{border-color:#d9b36a66;border-radius:24px}nav button{border:0;border-radius:18px}nav button.on{box-shadow:inset 0 0 0 1px #d9b36a;color:#f3d796}
+nav button.plus{background:linear-gradient(160deg,#f3d796,#b9893f);color:#0b1030;border-radius:50%;border:3px solid #0b1030;box-shadow:0 0 22px #d9b36a88}
+#sheet{border-top:1px solid #d9b36a;border-radius:50% 50% 0 0/40px 40px 0 0;padding-top:16px}.grab{background:#d9b36a88}
+.bar{background:linear-gradient(90deg,#b9893f,#f3d796);box-shadow:none}
+</style>
+</head><body>
+<header><b id="ttl">Главная</b></header>
+<div id="err"></div><main id="m"></main>
+<nav id="nav"></nav>
+<div id="veil"><div id="sheet"></div></div>
+<script>
+const tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand()}
+if(tg&&tg.initData&&tg.isVersionAtLeast('6.1')){tg.setHeaderColor('#060a1f');tg.setBackgroundColor('#060a1f')}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>v==null?'—':Math.round(v).toLocaleString('ru-RU');
+const buzz=()=>{try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success')}catch(e){}};
+async function api(action,data={}){
+  $('#err').textContent='';
+  try{
+    const r=await fetch('/api',{method:'POST',body:JSON.stringify({init:tg?tg.initData:'',action,data})});
+    const j=await r.json(); if(!r.ok)throw new Error(j.error||'ошибка'); return j;
+  }catch(e){const t=/fetch|load/i.test(e.message)?'Нет связи с Mac: он выключен, спит или сменился адрес. Откройте приложение заново.':e.message;
+    $('#err').textContent=t; if($('#veil').classList.contains('on'))alert(t); throw e}
+}
+const TABS={home:['🏠','Главная'],all:['📱','Объявления'],book:['💼','Учёт'],more:['•••','Ещё']};
+const SUB={coll:'Подборки',fav:'Избранное',kurs:'Курс'};
+let tab='home',coll=null,q='',chip='',sort='new',cur='TMT',status='stock',period='month',seq=0;
+function nav(){
+  const b=k=>`<button class="${k===tab||(k==='more'&&SUB[tab])?'on':''}" data-tab="${k}"><b>${TABS[k][0]}</b>${TABS[k][1]}</button>`;
+  $('#nav').innerHTML=b('home')+b('all')+'<button class="plus" data-sheet="add" aria-label="Добавить">+</button>'+b('book')+b('more');
+  $('#ttl').textContent=TABS[tab]?.[1]||SUB[tab];
+}
+const skel=n=>`<div class="grid">${'<div class="skel"></div>'.repeat(n)}</div>`;
+const photo=a=>a.photo&&/^https:\/\//.test(a.photo)?a.photo:null;
+const tagOf=a=>a.acc?'<span class="tag">🧩 Аксессуар</span>':a.market!=null&&a.market<-60?'<span class="tag">⚠️ подозрительно</span>':a.market!=null&&a.market<0?`<span class="tag good">${a.market}%</span>`:a.vip?'<span class="tag">⭐ VIP</span>':'';
+function adCard(a){
+  return `<div class="ad" data-id="${esc(a.id)}"><div class="ph">${photo(a)?`<img loading="lazy" src="${esc(a.photo)}" alt="">`:'<div class="noimg">📱</div>'}${tagOf(a)}
+  <button class="fav" data-fav="${a.fav?0:1}">${a.fav?'★':'☆'}</button>
+  <div class="over">${a.price>0?`<b>${num(a.price)}</b> ${esc(a.currency)}<div class="mut">≈ $${num(a.usd)}</div>`:'<div class="mut">цена не указана</div>'}</div></div>
+  <div class="info"><div class="t">${esc(a.title)}</div>${a.defects.length?`<div class="bad">⚠️ ${esc(a.defects.join(', '))}</div>`:''}
+  <div class="mut">${esc(a.city||'')}${a.old?' · возможно, снято':''}</div></div></div>`}
+
+async function loadAds(more){
+  const box=$('#list'); if(!box)return;
+  const off=more?box.querySelectorAll('.ad').length:0, my=++seq;
+  const r=await api('ads',{tab:tab==='all'?'all':tab,coll,q,chip,sort,offset:off});
+  if(my!==seq||!$('#list'))return;
+  $('#more')?.remove(); if(!more)box.innerHTML=r.total?`<div class="mut">Найдено: ${r.total}</div>`:'<div class="mut">Пока ничего нет.</div>';
+  box.insertAdjacentHTML('beforeend',r.items.map(adCard).join(''));
+  if(off+r.items.length<r.total)box.insertAdjacentHTML('beforeend','<button id="more" class="soft">Показать ещё</button>');
+}
+const chips=(list,val,attr)=>`<div class="chips">${list.map(([k,n])=>`<button class="soft ${k===val?'on':''}" data-${attr}="${k}">${n}</button>`).join('')}</div>`;
+const CUR=['TMT','USD','BYN','EUR'];
+const stat=(n,v,c='')=>`<div class="stat"><span class="mut">${n}</span><b class="${c}">${v}</b></div>`;
+const cls=v=>v<0?'bad':'good';
+
+async function show(){
+  nav(); const m=$('#m'), t=tab; seq++;
+  if(t==='home'){
+    m.innerHTML=skel(2);
+    const [r,d]=await Promise.all([api('report',{cur}),api('ads',{chip:'deal'})]); if(t!==tab)return;
+    m.innerHTML=`<div class="hero" data-go="book"><span>Прибыль за месяц, ${cur}</span><b>${num(r.month.profit)}</b></div>
+    <div class="stats">${stat(`В продаже (${r.unsold})`,num(r.invested))}${stat('Мне должны',num(r.owe_me))}</div>
+    <button class="full" data-sheet="deal">+ Купил телефон</button>
+    <h2>Выгодно сейчас</h2>${d.items.length?`<div class="grid">${d.items.slice(0,6).map(adCard).join('')}</div>`:'<div class="card mut">Пока ничего заметно ниже рынка.</div>'}
+    ${d.total>6?'<button class="soft full" data-go="deals">Все выгодные</button>':''}`;return}
+  if(t==='all'){
+    m.innerHTML=`<input id="q" placeholder="Поиск: iphone 13" value="${esc(q)}">
+    ${chips([['','Все'],['deal','🔥 Выгодные'],['apple','iPhone'],['samsung','Samsung'],['xiaomi','Xiaomi'],['cheap','до 5000']],chip,'chip')}
+    ${chips([['new','Сначала новые'],['price','Сначала дешёвые']],sort,'sort')}<div class="grid" id="list"></div>`;return loadAds()}
+  if(t==='fav'){m.innerHTML='<div class="grid" id="list"></div>';return loadAds()}
+  if(t==='more'){m.innerHTML=Object.entries({coll:'🗂 Подборки',fav:'⭐ Избранное',kurs:'💱 Курс в Минске'}).map(([k,n])=>`<button class="soft full" data-tab="${k}">${n}</button>`).join('');return}
+  if(t==='kurs'){m.innerHTML='<div class="card">Загружаю курсы…</div>';const r=await api('kurs');if(t===tab)m.innerHTML=`<div class="card" style="white-space:pre-wrap">${esc(r.text)}</div>`;return}
+  if(t==='coll'){
+    const r=await api('colls'); if(t!==tab)return;
+    if(!r.colls.some(c=>c.id===coll))coll=r.colls[0]?.id??null;
+    m.innerHTML=`<form id="cf" class="row"><input name="text" placeholder="айфон 13 до 8000" required><button>Добавить</button></form>
+    ${chips(r.colls.map(c=>[c.id,esc(c.name)]),coll,'coll')}
+    ${coll==null?'<div class="card mut">Напишите модель и параметры, бренд определится сам.</div>':'<button class="soft" id="cdel">Удалить подборку</button><div class="grid" id="list"></div>'}`;
+    if(coll!=null)loadAds(); return}
+  return book();
+}
+
+function chart(ms){
+  if(!ms.length)return '<div class="mut">График появится после первой продажи.</div>';
+  const W=320,H=150,max=Math.max(1,...ms.map(x=>Math.abs(x.profit))),neg=ms.some(x=>x.profit<0),z=neg?75:125,sc=(neg?55:105)/max,w=W/Math.max(ms.length,6);
+  return `<svg viewBox="0 0 ${W} ${H}">`+ms.map((x,i)=>{const h=Math.abs(x.profit)*sc,X=i*w+w*.18,y=x.profit<0?z:z-h;
+   return `<rect x="${X}" y="${y}" width="${w*.64}" height="${Math.max(h,1)}" rx="6" style="fill:var(${x.profit<0?'--bad':'--glow'})"/>
+   <text x="${X+w*.32}" y="${x.profit<0?z+h+11:y-3}" text-anchor="middle">${num(x.profit)}</text>
+   <text x="${X+w*.32}" y="147" text-anchor="middle">${x.m.slice(5)}.${x.m.slice(2,4)}</text>`}).join('')+`<line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="#8886"/></svg>`}
+const local=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>local(new Date());
+const since=()=>period==='all'?'0000':local(new Date(Date.now()-(period==='week'?6:0)*864e5)).slice(0,{week:10,month:7,year:4}[period]);
+let last=null;
+async function book(){
+  const t=tab, r=await api('report',{cur}); if(t!==tab)return; last=r;
+  const from=since(), k=d=>d>=from;
+  const sold=r.deals.filter(d=>d.sell!=null&&k(d.sell_date)), spent=r.expenses.filter(e=>k(e.date));
+  const gross=sold.reduce((a,d)=>a+d.profit,0);
+  const exp=period==='all'?r.months.reduce((a,x)=>a+x.expenses,0):r.months.filter(x=>period==='year'?x.m.startsWith(from):period==='month'?x.m===from:x.m>=from.slice(0,7)).reduce((a,x)=>a+x.expenses,0);
+  const profit=period==='week'?gross:gross-exp;
+  const list=r.deals.filter(d=>status==='stock'?d.sell==null:d.sell!=null);
+  const days=d=>Math.round((new Date(d.sell_date||today())-new Date(d.buy_date))/864e5);
+  const top=Math.max(1,...r.models.map(x=>Math.abs(x[1])));
+  $('#m').innerHTML=`${chips(CUR.map(c=>[c,c]),cur,'cur')}${chips([['week','7 дней'],['month','Месяц'],['year','Год'],['all','Всё время']],period,'period')}
+  <div class="hero"><span>${period==='week'?'Прибыль с продаж за 7 дней':'Прибыль'}, ${cur}</span><b>${num(profit)}</b></div>
+  <div class="stats">${stat('Продано',sold.length)}${stat(`В продаже (${r.unsold})`,num(r.invested))}</div>
+  <details><summary>Подробнее</summary><div class="stats">${stat('Выручка',num(sold.reduce((a,d)=>a+d.revenue,0)))}
+  ${stat('Расходы за эти даты',period==='week'?'см. список ниже':num(exp))}${stat('Прибыль всего',num(r.total_profit),cls(r.total_profit))}${stat('Дней до продажи',r.avg_days??'—')}${stat('Мне должны',num(r.owe_me))}${stat('Я должен',num(r.i_owe))}</div></details>
+  <h2>По месяцам</h2><div class="card">${chart(r.months)}</div>
+  ${r.models.length?`<h2>Что приносит деньги</h2><div class="card">${r.models.slice(0,5).map(([n,v])=>`<div>${esc(n)} — <b>${num(v)}</b><div class="bar" style="width:${Math.abs(v)/top*100}%;${v<0?'background:var(--bad)':''}"></div></div>`).join('')}</div>`:''}
+  <h2>Мои телефоны</h2>${chips([['stock',`В продаже (${r.unsold})`],['sold','Проданные']],status,'status')}
+  ${list.map(d=>`<div class="card" data-deal="${d.id}"><div class="line"><span class="t">${esc(d.title)}</span>${d.sell==null?`<b>${num(d.cost)} ${r.cur}</b>`:`<b class="${cls(d.profit)}">${d.profit>0?'+':''}${num(d.profit)} ${r.cur}</b>`}</div>
+   <div class="mut">${d.sell==null?`${days(d)} дн. на руках`:`продан ${esc(d.sell_date)}, за ${days(d)} дн.`}</div></div>`).join('')||'<div class="card mut">Пусто. Нажмите «+» внизу.</div>'}
+  ${r.debts.length?'<h2>Долги</h2>'+r.debts.map(x=>`<div class="card"><div class="line"><span>${x.dir==='i_owe'?'Я должен':'Мне должен'} <b>${esc(x.who)}</b></span><b>${num(x.amount)} ${x.cur}</b></div>
+   <div class="row"><button data-close="${x.id}">Вернули</button><button class="soft" data-del="debt" data-id="${x.id}">Удалить</button></div></div>`).join(''):''}
+  ${spent.length?'<h2>Расходы</h2><div class="card">'+spent.slice(0,30).map(x=>`<div class="line"><span>${esc(x.title)} <span class="mut">${esc(x.date)}</span></span><span><b>${num(x.amount)} ${x.cur}</b> <button class="soft" data-del="expense" data-id="${x.id}">×</button></span></div>`).join('')+'</div>':''}`;
+}
+
+// ---- окна поверх экрана ----
+const sheet=html=>{$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#veil').classList.add('on');$('#sheet').scrollTop=0};
+const hide=()=>$('#veil').classList.remove('on');
+const sel=(n,v)=>`<select name="${n}">${CUR.map(c=>`<option ${c===v?'selected':''}>${c}</option>`).join('')}</select>`;
+const FORMS={
+ deal:p=>`<h2>Купил телефон</h2><input name="title" placeholder="Модель: iPhone 13 128" value="${esc(p.title||'')}" required><div class="row"><input name="buy" inputmode="decimal" placeholder="Купил за" value="${p.price||''}" required>${sel('cur',p.cur||cur)}</div>
+   <div class="row"><input name="repair" inputmode="decimal" placeholder="Ремонт"><input name="date" type="date" value="${today()}"></div><input name="note" placeholder="Заметка">`,
+ expense:()=>`<h2>Расход</h2><input name="title" placeholder="На что: такси, зарядка" required><div class="row"><input name="amount" inputmode="decimal" placeholder="Сумма" required>${sel('cur',cur)}</div><input name="date" type="date" value="${today()}">`,
+ debt:()=>`<h2>Долг</h2><select name="dir"><option value="owe_me">Мне должны</option><option value="i_owe">Я должен</option></select><div class="row"><input name="who" placeholder="Кто" required></div><div class="row"><input name="amount" inputmode="decimal" placeholder="Сумма" required>${sel('cur',cur)}</div>`};
+const formSheet=(k,p={})=>sheet(`<form id="bf" data-kind="${k}">${FORMS[k](p)}<button class="full">Сохранить</button></form>`);
+const addSheet=()=>sheet(`<h2>Добавить</h2>${[['deal','📱 Купил телефон'],['sell','💰 Продал телефон'],['expense','🧾 Расход'],['debt','🤝 Долг']].map(([k,n])=>`<button class="soft full" data-sheet="${k}">${n}</button>`).join('')}`);
+async function sellList(){
+  const r=await api('report',{cur}); last=r; const l=r.deals.filter(d=>d.sell==null);
+  sheet('<h2>Что продали?</h2>'+(l.map(d=>`<button class="soft full" data-deal="${d.id}">${esc(d.title)} · ${num(d.cost)} ${r.cur}</button>`).join('')||'<div class="card mut">Непроданных телефонов нет.</div>'));
+}
+function dealSheet(id){
+  const d=last.deals.find(x=>x.id===+id); if(!d)return;
+  sheet(`<h2>${esc(d.title)}</h2><div class="line"><span>Купил ${esc(d.buy_date)}</span><b>${num(d.buy)} ${d.buy_cur}</b></div>
+  ${d.repair?`<div class="line"><span>Ремонт</span><b>${num(d.repair)} ${d.buy_cur}</b></div>`:''}${d.note?`<div class="card">${esc(d.note)}</div>`:''}
+  ${d.sell==null?`<form class="sell" data-id="${d.id}"><div class="row"><input name="sell" inputmode="decimal" placeholder="Продал за" required>${sel('cur',d.buy_cur)}</div><button class="full">Продано</button></form>
+   <form class="rep" data-id="${d.id}"><div class="row"><input name="repair" inputmode="decimal" placeholder="Добавить ремонт" required><button class="soft">+</button></div></form>`
+  :`<div class="line"><span>Продал ${esc(d.sell_date)}</span><b>${num(d.sell)} ${d.sell_cur}</b></div><div class="line"><span>Прибыль</span><b class="${cls(d.profit)}">${num(d.profit)} ${last.cur}</b></div>`}
+  <button class="soft full" data-del="deal" data-id="${d.id}">Удалить запись</button>`);
+}
+let ad=null;
+async function adSheet(id){
+  sheet('<div class="skel"></div>'); const a=await api('ad',{id}); ad=a;
+  sheet(`${photo(a)?`<img class="big" src="${esc(a.photo)}" alt="">`:''}
+  <div class="price">${a.price>0?`${num(a.price)} ${esc(a.currency)}`:'Цена не указана'}</div>
+  ${a.conv?`<div class="mut">${Object.entries(a.conv).filter(([c])=>c!==a.currency).map(([c,v])=>`${num(v)} ${c}`).join(' · ')}</div>`:''}
+  <h2>${esc(a.title)}</h2>
+  ${a.median_local&&a.price>0?`<div class="line"><span>Обычно на рынке (${a.n} шт.)</span><b>${num(a.median_local)} ${esc(a.currency)}</b></div><div class="line"><span>Эта цена</span><b class="${a.market<=0?'good':'bad'}">${a.market>0?'+':''}${a.market}%</b></div>`:''}
+  ${a.market<-60?'<div class="card bad">⚠️ Слишком дёшево: возможна копия, первый взнос или обман.</div>':''}
+  ${a.defects.length?`<div class="card bad">⚠️ ${esc(a.defects.join(', '))}</div>`:''}
+  ${a.city?`<div class="line"><span>Город</span><b>${esc(a.city)}</b></div>`:''}${a.text?`<div class="card">${esc(a.text)}</div>`:''}
+  <button class="full" data-open="${esc(a.url)}">Открыть на TMCARS</button>
+  <button class="soft full" id="msg">✍️ Написать продавцу</button><div id="msgbox"></div>
+  <button class="soft full" id="bought">📱 Купил — записать в учёт</button>
+  <div class="row"><button class="soft full" data-vote="1">👍${a.vote===1?' ✓':''}</button><button class="soft full" data-vote="-1">👎${a.vote===-1?' ✓':''}</button></div>`);
+}
+const confirmAsk=t=>new Promise(r=>tg&&tg.showConfirm&&tg.isVersionAtLeast('6.2')?tg.showConfirm(t,r):r(confirm(t)));
+
+document.addEventListener('click',async e=>{
+  if(e.target.id==='veil')return hide();
+  const b=e.target.closest('button'), d=b?b.dataset:{};
+  if(!b){const c=e.target.closest('.ad'), k=e.target.closest('[data-deal]'), g=e.target.closest('[data-go]');
+    if(c)adSheet(c.dataset.id); else if(k)dealSheet(k.dataset.deal); else if(g){tab=g.dataset.go;show()} return}
+  if(d.fav!==undefined){const v=+d.fav;await api('fav',{id:b.closest('.ad').dataset.id,value:v});b.textContent=v?'★':'☆';d.fav=v?0:1}
+  else if(d.tab){tab=d.tab;scrollTo(0,0);show()}
+  else if(d.go){if(d.go==='deals'){tab='all';chip='deal'}else tab=d.go;scrollTo(0,0);show()}
+  else if(d.sheet){d.sheet==='add'?addSheet():d.sheet==='sell'?sellList():formSheet(d.sheet)}
+  else if(d.deal)dealSheet(d.deal);
+  else if(d.chip!==undefined){chip=d.chip;show()}
+  else if(d.sort){sort=d.sort;show()}
+  else if(d.coll){coll=+d.coll;show()}
+  else if(d.cur){cur=d.cur;show()}
+  else if(d.period){period=d.period;show()}
+  else if(d.status){status=d.status;show()}
+  else if(d.open){tg&&tg.openLink?tg.openLink(d.open):open(d.open)}
+  else if(b.id==='msg'){$('#msgbox').innerHTML=`<textarea rows="7" id="mt">${esc(ad.message)}</textarea><button class="full" id="copy">Скопировать</button>`}
+  else if(b.id==='copy'){const t=$('#mt');t.select();try{await navigator.clipboard.writeText(t.value)}catch(_){document.execCommand('copy')}b.textContent='Скопировано ✓';buzz()}
+  else if(b.id==='bought')formSheet('deal',{title:ad.title,price:ad.price>0?ad.price:'',cur:ad.currency});
+  else if(d.vote){const v=+d.vote===ad.vote?0:+d.vote;await api('vote',{id:ad.id,value:v});ad.vote=v;
+    b.parentElement.querySelectorAll('[data-vote]').forEach(x=>x.textContent=(x.dataset.vote==='1'?'👍':'👎')+(+x.dataset.vote===v?' ✓':''))}
+  else if(b.id==='more')loadAds(true);
+  else if(b.id==='cdel'){if(await confirmAsk('Удалить подборку?')){await api('coll_del',{id:coll});coll=null;show()}}
+  else if(d.close){await api('book',{kind:'close_debt',id:d.close});buzz();show()}
+  else if(d.del){if(await confirmAsk('Удалить запись?')){await api('book',{kind:'delete',table:d.del,id:d.id});hide();show()}}
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault(); const f=e.target, d=Object.fromEntries(new FormData(f)), btn=f.querySelector('button'); btn.disabled=true;
+  try{
+    if(f.id==='cf'){await api('coll_add',d);coll=null}
+    else await api('book',{...d,id:f.dataset.id,kind:f.id==='bf'?f.dataset.kind:f.classList.contains('sell')?'sell':'repair'});
+    buzz(); hide(); await show();
+  }finally{btn.disabled=false}
+});
+let timer; document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;clearTimeout(timer);timer=setTimeout(()=>loadAds(),300)}});
+show();
+</script></body></html>

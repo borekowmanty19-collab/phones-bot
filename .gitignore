@@ -1,0 +1,17 @@
+token.txt
+*.db
+*.db-*
+*.log
+venv/
+venv_old/
+__pycache__/
+cloudflared
+cloudflared.tgz
+.DS_Store
+.env
+*.zip
+*.webarchive
+tests/
+test_all.py
+
+*.old
